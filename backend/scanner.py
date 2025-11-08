@@ -134,31 +134,20 @@ class ScanRunner:
         # Track console and requests
         console_logs = []
         requests_log = []
+        js_errors = []
         
         page.on("console", lambda msg: console_logs.append(ConsoleEntry(
             type=msg.type,
             msg=msg.text
         )))
         
-        js_errors = []
         page.on("pageerror", lambda err: js_errors.append(str(err)))
         
-        def handle_request_finished(req):
-            try:
-                resp = req.response()
-                requests_log.append(RequestEntry(
-                    url=req.url,
-                    status=resp.status if resp else None,
-                    failed=req.failure() is not None
-                ))
-            except Exception:
-                requests_log.append(RequestEntry(
-                    url=req.url,
-                    status=None,
-                    failed=req.failure() is not None
-                ))
-        
-        page.on("requestfinished", handle_request_finished)
+        page.on("requestfailed", lambda req: requests_log.append(RequestEntry(
+            url=req.url,
+            status=None,
+            failed=True
+        )))
         
         # Navigate
         page_start = time.time()
