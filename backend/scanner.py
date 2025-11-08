@@ -61,7 +61,7 @@ class ScanRunner:
                 raise ValueError(error)
             
             # Start Xvfb if watch mode is enabled
-            original_display = os.environ.get('DISPLAY')
+            self.original_display = os.environ.get('DISPLAY')
             if self.scan.input.watch_mode:
                 await self.emit_event("progress", {"msg": "Starting virtual display for watch mode..."})
                 self.xvfb_process = subprocess.Popen(
