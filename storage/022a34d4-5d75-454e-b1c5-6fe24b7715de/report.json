@@ -1,0 +1,135 @@
+{
+  "scan": {
+    "id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+    "created_at": "2025-11-08T23:47:41.367000",
+    "status": "done",
+    "input": {
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 1,
+      "max_pages": 5,
+      "device": "desktop",
+      "max_runtime_sec": 60,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 5,
+      "issues_found": 2,
+      "duration_ms": 3455,
+      "states_discovered": 0,
+      "actions_executed": 0,
+      "flows_attempted": 0,
+      "flows_completed": 0
+    },
+    "error": null
+  },
+  "pages": [
+    {
+      "id": "b95d4e18-6899-4e51-b917-ba3a19af5b8d",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite",
+      "status_code": 200,
+      "duration_ms": 540,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_1.png",
+      "ts": "2025-11-08T23:47:42.461000"
+    },
+    {
+      "id": "8fa43c83-1774-4c38-97d4-2dabcf936c3a",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/broken-image",
+      "status_code": 200,
+      "duration_ms": 526,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_2.png",
+      "ts": "2025-11-08T23:47:43.060000"
+    },
+    {
+      "id": "2324521b-95f1-4d1b-acfc-29148948f36f",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/broken-link",
+      "status_code": 200,
+      "duration_ms": 514,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_3.png",
+      "ts": "2025-11-08T23:47:43.626000"
+    },
+    {
+      "id": "2f98255d-ce9a-4186-b8ba-1f99463ff10a",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/console-error",
+      "status_code": 200,
+      "duration_ms": 517,
+      "console": [
+        {
+          "type": "error",
+          "msg": "Intentional test error"
+        }
+      ],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_4.png",
+      "ts": "2025-11-08T23:47:44.210000"
+    },
+    {
+      "id": "c8eb6ebe-fddb-4b1d-acdd-85307bd92d8d",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/a11y-violations",
+      "status_code": 200,
+      "duration_ms": 516,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_5.png",
+      "ts": "2025-11-08T23:47:44.776000"
+    }
+  ],
+  "issues": [
+    {
+      "id": "dbbaaa40-b111-4c7d-8eaa-21fd2955c7ec",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "page_url": "https://webglitch-1.preview.emergentagent.com/api/testsite/console-error",
+      "category": "console",
+      "severity": "medium",
+      "title": "Console Error",
+      "description": "Console error detected: Intentional test error",
+      "selector": null,
+      "repro_steps": [
+        "Navigate to https://webglitch-1.preview.emergentagent.com/api/testsite/console-error",
+        "Open browser console"
+      ],
+      "evidence": {
+        "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_4.png",
+        "console_excerpt": "Intentional test error",
+        "request_url": null,
+        "rule_id": null
+      },
+      "metadata": null,
+      "ts": "2025-11-08T23:47:44.210000"
+    },
+    {
+      "id": "e63c65f8-9e34-43b2-828b-c83e1420bfd0",
+      "scan_id": "022a34d4-5d75-454e-b1c5-6fe24b7715de",
+      "page_url": "https://webglitch-1.preview.emergentagent.com/api/testsite/console-error",
+      "category": "js",
+      "severity": "high",
+      "title": "JavaScript Error",
+      "description": "Unhandled JS error: Test error - this is intentional",
+      "selector": null,
+      "repro_steps": [
+        "Navigate to https://webglitch-1.preview.emergentagent.com/api/testsite/console-error"
+      ],
+      "evidence": {
+        "screenshot_path": null,
+        "console_excerpt": "Test error - this is intentional",
+        "request_url": null,
+        "rule_id": null
+      },
+      "metadata": null,
+      "ts": "2025-11-08T23:47:44.209000"
+    }
+  ]
+}
