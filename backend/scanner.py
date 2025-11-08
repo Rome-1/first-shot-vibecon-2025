@@ -182,6 +182,10 @@ class ScanRunner:
         screenshot_full_path = self.pages_dir / f"{slug}_{self.pages_visited}.png"
         await page.screenshot(path=str(screenshot_full_path), full_page=True)
         
+        # Check JS errors
+        for error in js_errors:
+            await self._create_js_issue(url, error)
+        
         # Check console errors
         for log in console_logs:
             if log.type == "error":
