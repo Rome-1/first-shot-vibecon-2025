@@ -1,18 +1,14 @@
 [
   {
-    "content": "Initialize Playwright browsers (playwright install chromium)",
+    "content": "Create comprehensive backend: models, utilities, scan runner, SSE endpoints, testsite",
     "status": "completed"
   },
   {
-    "content": "Create comprehensive backend: models, utilities, scan runner, SSE endpoints, testsite",
-    "status": "in_progress"
-  },
-  {
     "content": "Create comprehensive frontend: design tokens, router, Home page, ScanDetails page with SSE",
-    "status": "pending"
+    "status": "completed"
   },
   {
-    "content": "Test POC: Run scan against /api/testsite with Watch Mode, verify SSE events and screenshot generation",
-    "status": "pending"
+    "content": "Restart services and test POC: Run scan against /api/testsite with Watch Mode",
+    "status": "in_progress"
   }
 ]
