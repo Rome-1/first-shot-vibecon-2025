@@ -65,6 +65,17 @@ class ScanRunner:
         self.pages_dir.mkdir(exist_ok=True)
         self.issues_dir.mkdir(exist_ok=True)
     
+    async def _handle_spa_event(self, payload: Dict[str, Any]):
+        """Handle SPA route/DOM change events (agentic)"""
+        try:
+            reason = payload.get("reason", "unknown")
+            url = payload.get("url", "")
+            await self.emit_event("progress", {
+                "msg": f"SPA event: {reason} at {url}"
+            })
+        except Exception as e:
+            print(f"[Scanner] Error handling SPA event: {e}")
+    
     async def run(self):
         """Main scan execution"""
         try:
