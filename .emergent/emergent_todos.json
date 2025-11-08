@@ -9,31 +9,19 @@
   },
   {
     "content": "Add state modeling (StateID, perceptual hashing, event graph)",
-    "status": "in_progress"
-  },
-  {
-    "content": "Implement action discovery and ranking system",
-    "status": "pending"
-  },
-  {
-    "content": "Add rich assertions (noop, state_desync, stale_render, validation)",
-    "status": "pending"
-  },
-  {
-    "content": "Implement lightweight planner with priority queue",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Update Pydantic models with new fields (additive only)",
-    "status": "pending"
+    "status": "completed"
   },
   {
-    "content": "Integrate agentic modules into existing scanner",
-    "status": "pending"
+    "content": "Update database with agentic collections and indexes",
+    "status": "completed"
   },
   {
-    "content": "Add Flows UI panel to frontend (new component)",
-    "status": "pending"
+    "content": "Integrate agentic modules into existing scanner (Stage 1 minimal)",
+    "status": "in_progress"
   },
   {
     "content": "Test agentic features with AGENTIC_ENABLED=true",
