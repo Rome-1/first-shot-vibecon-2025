@@ -1,15 +1,15 @@
 [
   {
     "content": "Create agentic module directory structure and base files",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Implement SPA hooks with route/DOM change detection",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Add state modeling (StateID, perceptual hashing, event graph)",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Implement action discovery and ranking system",
