@@ -1,7 +1,7 @@
 [
   {
     "content": "Install backend dependencies: playwright, browser-use, aiofiles, pillow, httpx, tenacity, structlog, python-multipart",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Initialize Playwright browsers (playwright install chromium)",
