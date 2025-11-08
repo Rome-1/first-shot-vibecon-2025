@@ -1,0 +1,64 @@
+{
+  "scan": {
+    "id": "510239e7-650b-424c-960c-70bc5c6e259f",
+    "created_at": "2025-11-08T23:49:51.675000",
+    "status": "done",
+    "input": {
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 1,
+      "max_pages": 3,
+      "device": "desktop",
+      "max_runtime_sec": 60,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 3,
+      "issues_found": 0,
+      "duration_ms": 2291,
+      "states_discovered": 0,
+      "actions_executed": 0,
+      "flows_attempted": 0,
+      "flows_completed": 0
+    },
+    "error": null
+  },
+  "pages": [
+    {
+      "id": "6e3d6a0f-bc28-48a1-aaba-a9891e80cb50",
+      "scan_id": "510239e7-650b-424c-960c-70bc5c6e259f",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite",
+      "status_code": 200,
+      "duration_ms": 548,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_1.png",
+      "ts": "2025-11-08T23:49:52.755000"
+    },
+    {
+      "id": "186e4b57-7608-4a61-b024-cc6de89f843c",
+      "scan_id": "510239e7-650b-424c-960c-70bc5c6e259f",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/broken-image",
+      "status_code": 200,
+      "duration_ms": 528,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_2.png",
+      "ts": "2025-11-08T23:49:53.354000"
+    },
+    {
+      "id": "5ea7d375-5195-4754-8565-d2d7bcb5c06e",
+      "scan_id": "510239e7-650b-424c-960c-70bc5c6e259f",
+      "url": "https://webglitch-1.preview.emergentagent.com/api/testsite/broken-link",
+      "status_code": 200,
+      "duration_ms": 519,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-webglitch-1-preview-emergentagent-com-api-te_3.png",
+      "ts": "2025-11-08T23:49:53.937000"
+    }
+  ],
+  "issues": []
+}
