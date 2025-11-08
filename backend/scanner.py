@@ -213,6 +213,23 @@ class ScanRunner:
             response = await page.goto(url, wait_until="networkidle", timeout=30000)
             status_code = response.status if response else None
             
+            # Capture state after navigation (agentic)
+            if self.agentic_enabled:
+                try:
+                    state = await capture_state(page)
+                    state_id = state["state_id"]
+                    
+                    # Track unique states
+                    if state_id not in self.visited_states:
+                        self.visited_states.add(state_id)
+                        self.states_discovered += 1
+                        await save_state(self.scan_id, state)
+                        await self.emit_event("progress", {
+                            "msg": f"State discovered: {state_id[:8]}... ({self.states_discovered} total)"
+                        })
+                except Exception as e:
+                    print(f"[Scanner] Error capturing state: {e}")
+            
             # Check for HTTP errors
             if status_code and status_code >= 400:
                 await self._create_http_issue(url, status_code)
