@@ -13,18 +13,18 @@
   },
   {
     "content": "Update frontend to use new screenshot endpoint",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Wire up cancel button functionality",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Connect filters to backend API",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Restart backend and test all fixes",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
