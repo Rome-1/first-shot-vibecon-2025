@@ -1,54 +1,14 @@
 [
   {
-    "content": "Install backend dependencies: playwright, browser-use, aiofiles, pillow, httpx, tenacity, structlog, python-multipart",
+    "content": "Initialize Playwright browsers (playwright install chromium)",
     "status": "completed"
   },
   {
-    "content": "Initialize Playwright browsers (playwright install chromium)",
+    "content": "Create comprehensive backend: models, utilities, scan runner, SSE endpoints, testsite",
     "status": "in_progress"
   },
   {
-    "content": "Create storage directory structure and MongoDB models (Scan, PageVisit, Issue with UUIDs)",
-    "status": "pending"
-  },
-  {
-    "content": "Build SSRF/IP validation utilities and URL normalization helpers",
-    "status": "pending"
-  },
-  {
-    "content": "Create basic scan runner with Playwright + browser-use agent (single-page POC with watch_mode toggle)",
-    "status": "pending"
-  },
-  {
-    "content": "Implement SSE endpoint GET /api/scans/:id/stream with event emission",
-    "status": "pending"
-  },
-  {
-    "content": "Create POST /api/scans endpoint with background task spawning",
-    "status": "pending"
-  },
-  {
-    "content": "Add testsite endpoints: /broken-image, /broken-link, /console-error, /a11y-violations",
-    "status": "pending"
-  },
-  {
-    "content": "Install frontend dependencies: @tanstack/react-query, react-zoom-pan-pinch, framer-motion",
-    "status": "pending"
-  },
-  {
-    "content": "Apply design tokens (CSS variables) to index.css for light/dark modes",
-    "status": "pending"
-  },
-  {
-    "content": "Create Home page with URL form and Watch Mode toggle",
-    "status": "pending"
-  },
-  {
-    "content": "Create ScanDetails page with SSE log panel",
-    "status": "pending"
-  },
-  {
-    "content": "Set up React Router with routes: / (Home) and /scan/:id (Details)",
+    "content": "Create comprehensive frontend: design tokens, router, Home page, ScanDetails page with SSE",
     "status": "pending"
   },
   {
