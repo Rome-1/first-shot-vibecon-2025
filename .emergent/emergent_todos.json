@@ -1,14 +1,6 @@
 [
   {
-    "content": "Create comprehensive backend: models, utilities, scan runner, SSE endpoints, testsite",
-    "status": "completed"
-  },
-  {
-    "content": "Create comprehensive frontend: design tokens, router, Home page, ScanDetails page with SSE",
-    "status": "completed"
-  },
-  {
     "content": "Restart services and test POC: Run scan against /api/testsite with Watch Mode",
-    "status": "in_progress"
+    "status": "completed"
   }
 ]
