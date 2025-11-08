@@ -49,6 +49,12 @@ class ScanRunner:
         # Event queue for SSE
         self.event_queue = asyncio.Queue()
         
+        # Agentic state (additive)
+        self.agentic_enabled = AGENTIC_AVAILABLE and get_agentic_enabled() if AGENTIC_AVAILABLE else False
+        self.visited_states = set()
+        self.states_discovered = 0
+        self.actions_executed = 0
+        
     async def emit_event(self, event_type: str, data: Dict[str, Any]):
         """Emit an event to the SSE stream"""
         await self.event_queue.put({"type": event_type, "data": data})
