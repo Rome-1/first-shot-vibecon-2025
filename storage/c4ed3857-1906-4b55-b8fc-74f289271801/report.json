@@ -1,0 +1,43 @@
+{
+  "scan": {
+    "id": "c4ed3857-1906-4b55-b8fc-74f289271801",
+    "created_at": "2025-11-08T23:21:13.255000",
+    "status": "done",
+    "input": {
+      "url": "https://iso-nist-chat.preview.emergentagent.com/",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 2,
+      "max_pages": 30,
+      "device": "desktop",
+      "max_runtime_sec": 180,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 1,
+      "issues_found": 0,
+      "duration_ms": 1797
+    },
+    "error": null
+  },
+  "pages": [
+    {
+      "id": "68c086fc-2d3e-44ad-b57f-d22d81d04dda",
+      "scan_id": "c4ed3857-1906-4b55-b8fc-74f289271801",
+      "url": "https://iso-nist-chat.preview.emergentagent.com/",
+      "status_code": 200,
+      "duration_ms": 1157,
+      "console": [
+        {
+          "type": "info",
+          "msg": "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold"
+        }
+      ],
+      "requests": [],
+      "screenshot_path": "pages/https-iso-nist-chat-preview-emergentagent-com_1.png",
+      "ts": "2025-11-08T23:21:14.989000"
+    }
+  ],
+  "issues": []
+}
