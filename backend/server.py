@@ -43,6 +43,13 @@ async def run_scan_task(scan: Scan):
     running_scanners[scan.id] = runner
     try:
         await runner.run()
+    except Exception as e:
+        # Log the full error for debugging
+        import traceback
+        error_msg = f"Scan failed: {str(e)}"
+        print(f"[ERROR] {error_msg}")
+        print(traceback.format_exc())
+        # Error already handled in runner.run(), just ensure cleanup
     finally:
         running_scanners.pop(scan.id, None)
 
