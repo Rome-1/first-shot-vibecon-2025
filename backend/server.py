@@ -1,89 +1,277 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
+import asyncio
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
+from sse_starlette.sse import EventSourceResponse
+from typing import Optional, List
+import json
+
+from models import Scan, ScanInput, PageVisit, Issue
+from database import db
+from scanner import ScanRunner
+
+# Track running scanners for cancellation
+running_scanners = {}
 
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
-
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    await db.init_indexes()
+    yield
+    # Shutdown
+    pass
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+app = FastAPI(lifespan=lifespan)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
-app.include_router(api_router)
-
+# CORS
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+# Background task to run scan
+async def run_scan_task(scan: Scan):
+    runner = ScanRunner(scan)
+    running_scanners[scan.id] = runner
+    try:
+        await runner.run()
+    finally:
+        running_scanners.pop(scan.id, None)
+
+
+@app.post("/api/scans")
+async def create_scan(scan_input: ScanInput, background_tasks: BackgroundTasks):
+    """Create and start a new scan"""
+    scan = Scan(input=scan_input)
+    await db.create_scan(scan)
+    
+    # Start scan in background
+    background_tasks.add_task(run_scan_task, scan)
+    
+    return {"scan_id": scan.id}
+
+
+@app.get("/api/scans/{scan_id}")
+async def get_scan(scan_id: str):
+    """Get scan summary"""
+    scan = await db.get_scan(scan_id)
+    if not scan:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    return scan
+
+
+@app.get("/api/scans")
+async def list_scans(limit: int = Query(default=10, le=100)):
+    """List recent scans"""
+    scans = await db.get_recent_scans(limit=limit)
+    return {"scans": scans}
+
+
+@app.get("/api/scans/{scan_id}/stream")
+async def stream_scan(scan_id: str):
+    """SSE stream of scan events"""
+    scan = await db.get_scan(scan_id)
+    if not scan:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    
+    async def event_generator():
+        runner = running_scanners.get(scan_id)
+        if not runner:
+            # Scan already finished or not started
+            scan = await db.get_scan(scan_id)
+            yield {"event": "finished" if scan.status == "done" else scan.status, "data": json.dumps({"status": scan.status})}
+            return
+        
+        # Stream events from the runner
+        while True:
+            try:
+                event = await asyncio.wait_for(runner.event_queue.get(), timeout=1.0)
+                yield {"event": event["type"], "data": json.dumps(event["data"])}
+                
+                if event["type"] in ["finished", "error"]:
+                    break
+            except asyncio.TimeoutError:
+                # Send keepalive
+                yield {"event": "keepalive", "data": json.dumps({})}
+                
+                # Check if scan is still running
+                if scan_id not in running_scanners:
+                    break
+    
+    return EventSourceResponse(event_generator())
+
+
+@app.get("/api/scans/{scan_id}/issues")
+async def get_scan_issues(
+    scan_id: str,
+    category: Optional[str] = None,
+    severity: Optional[str] = None,
+    q: Optional[str] = None,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, le=200),
+):
+    """Get issues for a scan with filtering"""
+    skip = (page - 1) * limit
+    issues = await db.get_issues(
+        scan_id=scan_id,
+        category=category,
+        severity=severity,
+        query=q,
+        skip=skip,
+        limit=limit,
+    )
+    total = await db.count_issues(scan_id)
+    return {
+        "issues": issues,
+        "page": page,
+        "limit": limit,
+        "total": total,
+    }
+
+
+@app.get("/api/scans/{scan_id}/pages")
+async def get_scan_pages(
+    scan_id: str,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, le=200),
+):
+    """Get page visits for a scan"""
+    skip = (page - 1) * limit
+    pages = await db.get_page_visits(scan_id, skip=skip, limit=limit)
+    return {
+        "pages": pages,
+        "page": page,
+        "limit": limit,
+    }
+
+
+@app.get("/api/scans/{scan_id}/report.json")
+async def get_scan_report_json(scan_id: str):
+    """Download scan report as JSON"""
+    report_path = f"/app/storage/{scan_id}/report.json"
+    if not os.path.exists(report_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    return FileResponse(report_path, media_type="application/json", filename=f"bugscout-{scan_id}.json")
+
+
+@app.get("/api/scans/{scan_id}/report.zip")
+async def get_scan_report_zip(scan_id: str):
+    """Download scan report as ZIP"""
+    report_path = f"/app/storage/{scan_id}/report.zip"
+    if not os.path.exists(report_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    return FileResponse(report_path, media_type="application/zip", filename=f"bugscout-{scan_id}.zip")
+
+
+@app.post("/api/scans/{scan_id}/cancel")
+async def cancel_scan(scan_id: str):
+    """Cancel a running scan"""
+    runner = running_scanners.get(scan_id)
+    if not runner:
+        raise HTTPException(status_code=404, detail="Scan not running")
+    
+    await runner.cancel()
+    await db.update_scan(scan_id, {"status": "canceled"})
+    return {"status": "canceled"}
+
+
+@app.get("/api/healthz")
+async def health_check():
+    return {"status": "ok"}
+
+
+# Test site endpoints
+@app.get("/api/testsite/broken-image")
+async def testsite_broken_image():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html>
+    <head><title>Test: Broken Image</title></head>
+    <body>
+        <h1>Broken Image Test</h1>
+        <img src="/nonexistent-image.png" alt="This image will fail to load">
+        <p>This page has a broken image.</p>
+    </body>
+    </html>
+    """)
+
+
+@app.get("/api/testsite/broken-link")
+async def testsite_broken_link():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html>
+    <head><title>Test: Broken Link</title></head>
+    <body>
+        <h1>Broken Link Test</h1>
+        <a href="/api/testsite/nonexistent-page">This link is broken</a>
+        <p>This page has a broken link.</p>
+    </body>
+    </html>
+    """)
+
+
+@app.get("/api/testsite/console-error")
+async def testsite_console_error():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html>
+    <head><title>Test: Console Error</title></head>
+    <body>
+        <h1>Console Error Test</h1>
+        <p>This page throws a console error.</p>
+        <script>
+            console.error('Intentional test error');
+            throw new Error('Test error - this is intentional');
+        </script>
+    </body>
+    </html>
+    """)
+
+
+@app.get("/api/testsite/a11y-violations")
+async def testsite_a11y():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html>
+    <head><title>Test: Accessibility</title></head>
+    <body>
+        <h1>Accessibility Test</h1>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ccc' width='100' height='100'/%3E%3C/svg%3E">
+        <button style="background: #eee; color: #ddd;">Low Contrast Button</button>
+    </body>
+    </html>
+    """)
+
+
+@app.get("/api/testsite")
+async def testsite_home():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html>
+    <head><title>BugScout Test Site</title></head>
+    <body style="font-family: sans-serif; max-width: 800px; margin: 50px auto; padding: 20px;">
+        <h1>BugScout Test Site</h1>
+        <p>This test site contains intentional bugs for BugScout to find.</p>
+        <ul>
+            <li><a href="/api/testsite/broken-image">Broken Image Test</a></li>
+            <li><a href="/api/testsite/broken-link">Broken Link Test</a></li>
+            <li><a href="/api/testsite/console-error">Console Error Test</a></li>
+            <li><a href="/api/testsite/a11y-violations">Accessibility Test</a></li>
+        </ul>
+    </body>
+    </html>
+    """)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8001)

@@ -1,0 +1,339 @@
+import asyncio
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import List, Dict, Any, Optional
+import json
+import zipfile
+import io
+
+from playwright.async_api import async_playwright, Page, Browser
+from browser_use import Agent
+
+from models import Scan, PageVisit, Issue, ConsoleEntry, RequestEntry, IssueEvidence
+from database import db
+from utils import URLValidator, URLNormalizer, ActionSafetyChecker, slugify
+
+
+class ScanRunner:
+    def __init__(self, scan: Scan):
+        self.scan = scan
+        self.scan_id = scan.id
+        self.storage_dir = Path(f"/app/storage/{self.scan_id}")
+        self.pages_dir = self.storage_dir / "pages"
+        self.issues_dir = self.storage_dir / "issues"
+        self.visited_urls = set()
+        self.url_queue = []
+        self.pages_visited = 0
+        self.issues_found = 0
+        self.start_time = time.time()
+        self.canceled = False
+        
+        # Event queue for SSE
+        self.event_queue = asyncio.Queue()
+        
+    async def emit_event(self, event_type: str, data: Dict[str, Any]):
+        """Emit an event to the SSE stream"""
+        await self.event_queue.put({"type": event_type, "data": data})
+    
+    async def setup(self):
+        """Create storage directories"""
+        self.storage_dir.mkdir(parents=True, exist_ok=True)
+        self.pages_dir.mkdir(exist_ok=True)
+        self.issues_dir.mkdir(exist_ok=True)
+    
+    async def run(self):
+        """Main scan execution"""
+        try:
+            await self.setup()
+            await db.update_scan(self.scan_id, {"status": "running"})
+            await self.emit_event("progress", {"msg": "Starting scan..."})
+            
+            # Validate start URL
+            is_valid, error = URLValidator.validate_url(self.scan.input.url)
+            if not is_valid:
+                raise ValueError(error)
+            
+            # Launch browser
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(
+                    headless=not self.scan.input.watch_mode,
+                    args=['--no-sandbox']
+                )
+                
+                # Set device
+                device = None
+                if self.scan.input.device == "mobile":
+                    device = p.devices["iPhone 12"]
+                
+                context = await browser.new_context(
+                    viewport={"width": 1366, "height": 768} if not device else None,
+                    **({} if not device else {"user_agent": device["user_agent"], "viewport": device["viewport"]})
+                )
+                
+                page = await context.new_page()
+                
+                # Start exploration
+                await self.emit_event("progress", {"msg": f"Navigating to {self.scan.input.url}"})
+                await self.explore_page(page, self.scan.input.url, depth=0)
+                
+                await browser.close()
+            
+            # Finalize
+            duration_ms = int((time.time() - self.start_time) * 1000)
+            await db.update_scan(
+                self.scan_id,
+                {
+                    "status": "done" if not self.canceled else "canceled",
+                    "stats.pages_visited": self.pages_visited,
+                    "stats.issues_found": self.issues_found,
+                    "stats.duration_ms": duration_ms,
+                }
+            )
+            
+            # Generate reports
+            await self.generate_reports()
+            
+            await self.emit_event("finished", {
+                "stats": {
+                    "pages_visited": self.pages_visited,
+                    "issues_found": self.issues_found,
+                    "duration_ms": duration_ms,
+                }
+            })
+            
+        except Exception as e:
+            await db.update_scan(self.scan_id, {"status": "error", "error": str(e)})
+            await self.emit_event("error", {"message": str(e)})
+            raise
+    
+    async def explore_page(self, page: Page, url: str, depth: int):
+        """Explore a single page and extract issues"""
+        if self.canceled:
+            return
+        
+        # Check limits
+        if depth > self.scan.input.max_depth:
+            return
+        if self.pages_visited >= self.scan.input.max_pages:
+            return
+        if (time.time() - self.start_time) > self.scan.input.max_runtime_sec:
+            await self.emit_event("progress", {"msg": "Max runtime reached"})
+            return
+        
+        # Normalize and check if already visited
+        normalized_url = URLNormalizer.normalize(url)
+        if normalized_url in self.visited_urls:
+            return
+        self.visited_urls.add(normalized_url)
+        self.pages_visited += 1
+        
+        await self.emit_event("progress", {"msg": f"Visiting {url} (depth={depth})"})
+        
+        # Track console and requests
+        console_logs = []
+        requests_log = []
+        
+        page.on("console", lambda msg: console_logs.append(ConsoleEntry(
+            type=msg.type,
+            msg=msg.text
+        )))
+        
+        page.on("pageerror", lambda err: self._create_js_issue(url, str(err)))
+        
+        page.on("requestfinished", lambda req: requests_log.append(RequestEntry(
+            url=req.url,
+            status=req.response().status if req.response() else None,
+            failed=req.failure() is not None
+        )))
+        
+        # Navigate
+        page_start = time.time()
+        try:
+            response = await page.goto(url, wait_until="networkidle", timeout=30000)
+            status_code = response.status if response else None
+            
+            # Check for HTTP errors
+            if status_code and status_code >= 400:
+                await self._create_http_issue(url, status_code)
+            
+        except Exception as e:
+            await self.emit_event("progress", {"msg": f"Error loading {url}: {str(e)}"})
+            status_code = None
+        
+        page_duration = int((time.time() - page_start) * 1000)
+        
+        # Take screenshot
+        slug = slugify(url)
+        screenshot_path = f"pages/{slug}_{self.pages_visited}.png"
+        screenshot_full_path = self.pages_dir / f"{slug}_{self.pages_visited}.png"
+        await page.screenshot(path=str(screenshot_full_path), full_page=True)
+        
+        # Check console errors
+        for log in console_logs:
+            if log.type == "error":
+                await self._create_console_issue(url, log.msg, screenshot_path)
+        
+        # Check failed requests
+        for req in requests_log:
+            if req.failed or (req.status and req.status >= 400):
+                await self._create_resource_issue(url, req.url, req.status, screenshot_path)
+        
+        # Check performance
+        if page_duration > 8000:
+            await self._create_performance_issue(url, page_duration, screenshot_path)
+        
+        # Save page visit
+        page_visit = PageVisit(
+            scan_id=self.scan_id,
+            url=url,
+            status_code=status_code,
+            duration_ms=page_duration,
+            console=console_logs,
+            requests=requests_log,
+            screenshot_path=screenshot_path,
+        )
+        await db.create_page_visit(page_visit)
+        await self.emit_event("page", page_visit.model_dump(mode="json"))
+        
+        # Extract links for further exploration (BFS)
+        if depth < self.scan.input.max_depth:
+            try:
+                links = await page.evaluate("""
+                    () => {
+                        const anchors = Array.from(document.querySelectorAll('a[href]'));
+                        return anchors.map(a => a.href).filter(href => href && href.startsWith('http'));
+                    }
+                """)
+                
+                for link in links:
+                    # Validate
+                    is_valid, _ = URLValidator.validate_url(link)
+                    if not is_valid:
+                        continue
+                    
+                    # Check same origin if required
+                    if self.scan.input.same_origin_only:
+                        if not URLNormalizer.is_same_origin(self.scan.input.url, link):
+                            continue
+                    
+                    # Add to queue
+                    normalized_link = URLNormalizer.normalize(link)
+                    if normalized_link not in self.visited_urls:
+                        self.url_queue.append((link, depth + 1))
+            except Exception as e:
+                await self.emit_event("progress", {"msg": f"Error extracting links: {str(e)}"})
+        
+        # Process next URLs in queue (BFS)
+        while self.url_queue and not self.canceled:
+            next_url, next_depth = self.url_queue.pop(0)
+            await self.explore_page(page, next_url, next_depth)
+    
+    async def _create_http_issue(self, url: str, status_code: int):
+        issue = Issue(
+            scan_id=self.scan_id,
+            page_url=url,
+            category="http",
+            severity="high" if status_code >= 500 else "medium",
+            title=f"HTTP {status_code} Error",
+            description=f"Page returned {status_code} status code",
+            repro_steps=[f"Navigate to {url}"],
+        )
+        await db.create_issue(issue)
+        self.issues_found += 1
+        await self.emit_event("issue", issue.model_dump(mode="json"))
+    
+    async def _create_console_issue(self, url: str, msg: str, screenshot_path: str):
+        issue = Issue(
+            scan_id=self.scan_id,
+            page_url=url,
+            category="console",
+            severity="medium",
+            title="Console Error",
+            description=f"Console error detected: {msg[:200]}",
+            repro_steps=[f"Navigate to {url}", "Open browser console"],
+            evidence=IssueEvidence(console_excerpt=msg, screenshot_path=screenshot_path),
+        )
+        await db.create_issue(issue)
+        self.issues_found += 1
+        await self.emit_event("issue", issue.model_dump(mode="json"))
+    
+    async def _create_resource_issue(self, url: str, resource_url: str, status: Optional[int], screenshot_path: str):
+        issue = Issue(
+            scan_id=self.scan_id,
+            page_url=url,
+            category="resource",
+            severity="low",
+            title=f"Failed Resource: {status or 'Network Error'}",
+            description=f"Failed to load resource: {resource_url}",
+            repro_steps=[f"Navigate to {url}", "Check network tab"],
+            evidence=IssueEvidence(request_url=resource_url, screenshot_path=screenshot_path),
+        )
+        await db.create_issue(issue)
+        self.issues_found += 1
+        await self.emit_event("issue", issue.model_dump(mode="json"))
+    
+    async def _create_performance_issue(self, url: str, duration_ms: int, screenshot_path: str):
+        issue = Issue(
+            scan_id=self.scan_id,
+            page_url=url,
+            category="performance",
+            severity="medium",
+            title="Slow Page Load",
+            description=f"Page took {duration_ms}ms to load (threshold: 8000ms)",
+            repro_steps=[f"Navigate to {url}", "Measure load time"],
+            evidence=IssueEvidence(screenshot_path=screenshot_path),
+            metadata={"duration_ms": duration_ms},
+        )
+        await db.create_issue(issue)
+        self.issues_found += 1
+        await self.emit_event("issue", issue.model_dump(mode="json"))
+    
+    async def _create_js_issue(self, url: str, error: str):
+        issue = Issue(
+            scan_id=self.scan_id,
+            page_url=url,
+            category="js",
+            severity="high",
+            title="JavaScript Error",
+            description=f"Unhandled JS error: {error[:200]}",
+            repro_steps=[f"Navigate to {url}"],
+            evidence=IssueEvidence(console_excerpt=error),
+        )
+        await db.create_issue(issue)
+        self.issues_found += 1
+        await self.emit_event("issue", issue.model_dump(mode="json"))
+    
+    async def generate_reports(self):
+        """Generate report.json and report.zip"""
+        # Get all data
+        scan = await db.get_scan(self.scan_id)
+        pages = await db.get_page_visits(self.scan_id, limit=1000)
+        issues = await db.get_issues(self.scan_id, limit=1000)
+        
+        report = {
+            "scan": scan.model_dump(mode="json"),
+            "pages": [p.model_dump(mode="json") for p in pages],
+            "issues": [i.model_dump(mode="json") for i in issues],
+        }
+        
+        # Save JSON
+        report_json_path = self.storage_dir / "report.json"
+        with open(report_json_path, "w") as f:
+            json.dump(report, f, indent=2, default=str)
+        
+        # Create ZIP
+        report_zip_path = self.storage_dir / "report.zip"
+        with zipfile.ZipFile(report_zip_path, "w") as zipf:
+            # Add JSON
+            zipf.write(report_json_path, "report.json")
+            
+            # Add screenshots
+            for screenshot_file in self.pages_dir.glob("*.png"):
+                zipf.write(screenshot_file, f"screenshots/{screenshot_file.name}")
+    
+    async def cancel(self):
+        """Cancel the scan"""
+        self.canceled = True
+        await self.emit_event("progress", {"msg": "Scan canceled by user"})
