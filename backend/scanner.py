@@ -108,6 +108,14 @@ class ScanRunner:
                 
                 page = await context.new_page()
                 
+                # Attach agentic SPA hooks (if enabled)
+                if self.agentic_enabled:
+                    try:
+                        await attach_spa_hooks(page, self._handle_spa_event)
+                        await self.emit_event("progress", {"msg": "Agentic mode: SPA hooks attached"})
+                    except Exception as e:
+                        print(f"[Scanner] Failed to attach SPA hooks: {e}")
+                
                 # Start exploration
                 await self.emit_event("progress", {"msg": f"Navigating to {self.scan.input.url}"})
                 await self.explore_page(page, self.scan.input.url, depth=0)
