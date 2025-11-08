@@ -393,7 +393,7 @@ export default function ScanDetailsPage() {
                           </div>
                           <TransformComponent>
                             <img
-                              src={`${BACKEND_URL}/storage/${scanId}/${selectedIssue.evidence.screenshot_path}`}
+                              src={`${BACKEND_URL}/api/scans/${scanId}/screenshots/${selectedIssue.evidence.screenshot_path.split('/').pop()}`}
                               alt="Issue screenshot"
                               className="w-full h-auto select-none"
                               data-testid="screenshot-image"
