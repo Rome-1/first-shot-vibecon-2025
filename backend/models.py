@@ -79,3 +79,29 @@ class Issue(BaseModel):
     evidence: IssueEvidence = Field(default_factory=IssueEvidence)
     metadata: Optional[Dict[str, Any]] = None
     ts: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+# Agentic models (additive)
+class StateNode(BaseModel):
+    state_id: str
+    scan_id: str
+    url: str
+    canonical_url: str
+    title: str
+    phash: str
+    text_hash: str
+    role_histogram: Dict[str, int] = Field(default_factory=dict)
+    discovered_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class EventEdge(BaseModel):
+    scan_id: str
+    from_state: str
+    to_state: str
+    action_type: str  # click|fill|navigate
+    action_label: Optional[str] = None
+    action_selector: Optional[str] = None
+    success: bool = True
+    screenshot_path: Optional[str] = None
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
