@@ -70,7 +70,7 @@ class Issue(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     scan_id: str
     page_url: str
-    category: str  # http|console|resource|js|layout|accessibility|performance|other
+    category: str  # http|console|resource|js|layout|accessibility|performance|other|noop|state_desync|stale_render|missing_validation
     severity: str  # low|medium|high|critical
     title: str
     description: str
