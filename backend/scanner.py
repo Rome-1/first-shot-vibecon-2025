@@ -388,3 +388,9 @@ class ScanRunner:
                 except Exception:
                     pass
             self.xvfb_process = None
+        
+        # Restore original DISPLAY
+        if self.original_display is not None:
+            os.environ['DISPLAY'] = self.original_display
+        elif 'DISPLAY' in os.environ:
+            del os.environ['DISPLAY']
