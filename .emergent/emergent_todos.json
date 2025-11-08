@@ -1,6 +1,30 @@
 [
   {
-    "content": "Restart services and test POC: Run scan against /api/testsite with Watch Mode",
+    "content": "Fix watch mode with Xvfb virtual display and cleanup resources",
     "status": "completed"
+  },
+  {
+    "content": "Add screenshot serving endpoint GET /api/scans/{scan_id}/screenshots/{filename}",
+    "status": "completed"
+  },
+  {
+    "content": "Improve error handling in server.py to prevent undefined errors",
+    "status": "completed"
+  },
+  {
+    "content": "Update frontend to use new screenshot endpoint",
+    "status": "in_progress"
+  },
+  {
+    "content": "Wire up cancel button functionality",
+    "status": "pending"
+  },
+  {
+    "content": "Connect filters to backend API",
+    "status": "pending"
+  },
+  {
+    "content": "Restart backend and test all fixes",
+    "status": "pending"
   }
 ]
