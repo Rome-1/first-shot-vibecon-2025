@@ -225,19 +225,19 @@ export default function ScanDetailsPage() {
           <div className="grid grid-cols-3 gap-4 mt-4">
             <Card>
               <CardContent className="pt-6">
-                <div className="text-2xl font-semibold">{scan.stats.pages_visited}</div>
+                <div className="text-2xl font-semibold">{scan.stats?.pages_visited || 0}</div>
                 <p className="text-xs text-[hsl(var(--ink-muted))]">Pages Visited</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-2xl font-semibold">{scan.stats.issues_found}</div>
+                <div className="text-2xl font-semibold">{scan.stats?.issues_found || 0}</div>
                 <p className="text-xs text-[hsl(var(--ink-muted))]">Issues Found</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-2xl font-semibold">{(scan.stats.duration_ms / 1000).toFixed(1)}s</div>
+                <div className="text-2xl font-semibold">{scan.stats?.duration_ms ? (scan.stats.duration_ms / 1000).toFixed(1) : '0.0'}s</div>
                 <p className="text-xs text-[hsl(var(--ink-muted))]">Duration</p>
               </CardContent>
             </Card>
