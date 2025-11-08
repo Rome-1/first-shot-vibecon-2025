@@ -160,6 +160,20 @@ async def get_scan_pages(
     }
 
 
+@app.get("/api/scans/{scan_id}/screenshots/{filename}")
+async def get_screenshot(scan_id: str, filename: str):
+    """Serve screenshot images"""
+    # Validate filename to prevent directory traversal
+    if "/" in filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    
+    screenshot_path = f"/app/storage/{scan_id}/pages/{filename}"
+    if not os.path.exists(screenshot_path):
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+    
+    return FileResponse(screenshot_path, media_type="image/png")
+
+
 @app.get("/api/scans/{scan_id}/report.json")
 async def get_scan_report_json(scan_id: str):
     """Download scan report as JSON"""
