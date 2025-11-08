@@ -140,7 +140,8 @@ class ScanRunner:
             msg=msg.text
         )))
         
-        page.on("pageerror", lambda err: self._create_js_issue(url, str(err)))
+        js_errors = []
+        page.on("pageerror", lambda err: js_errors.append(str(err)))
         
         def handle_request_finished(req):
             try:
