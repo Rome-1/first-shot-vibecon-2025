@@ -33,6 +33,7 @@ class ScanRunner:
         self.canceled = False
         self.xvfb_process = None
         self.browser = None
+        self.original_display = None
         
         # Event queue for SSE
         self.event_queue = asyncio.Queue()
