@@ -20,6 +20,11 @@ class ScanStats(BaseModel):
     pages_visited: int = 0
     issues_found: int = 0
     duration_ms: int = 0
+    # Agentic stats (additive)
+    states_discovered: int = 0
+    actions_executed: int = 0
+    flows_attempted: int = 0
+    flows_completed: int = 0
 
 
 class Scan(BaseModel):
