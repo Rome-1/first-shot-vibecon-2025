@@ -83,6 +83,10 @@ class ScanRunner:
             await db.update_scan(self.scan_id, {"status": "running"})
             await self.emit_event("progress", {"msg": "Starting scan..."})
             
+            # Debug agentic mode
+            if self.agentic_enabled:
+                await self.emit_event("progress", {"msg": "⚡ Agentic mode: ENABLED"})
+            
             # Validate start URL
             is_valid, error = URLValidator.validate_url(self.scan.input.url)
             if not is_valid:
