@@ -21,14 +21,14 @@
   },
   {
     "content": "Integrate agentic modules into existing scanner (Stage 1 minimal)",
+    "status": "completed"
+  },
+  {
+    "content": "Verify backward compatibility with AGENTIC_ENABLED=false",
     "status": "in_progress"
   },
   {
     "content": "Test agentic features with AGENTIC_ENABLED=true",
-    "status": "pending"
-  },
-  {
-    "content": "Verify backward compatibility with AGENTIC_ENABLED=false",
     "status": "pending"
   }
 ]
