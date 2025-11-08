@@ -37,6 +37,10 @@ export default function ScanDetailsPage() {
     connectSSE();
   }, [scanId]);
   
+  useEffect(() => {
+    fetchIssues();
+  }, [categoryFilter, severityFilter, searchQuery]);
+  
   const fetchScan = async () => {
     try {
       const response = await fetch(`${BACKEND_URL}/api/scans/${scanId}`);
