@@ -1,0 +1,64 @@
+{
+  "scan": {
+    "id": "04142b22-ed79-491c-8429-8fa462bc371e",
+    "created_at": "2025-11-08T23:52:27.860000",
+    "status": "done",
+    "input": {
+      "url": "https://example.com",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 1,
+      "max_pages": 2,
+      "device": "desktop",
+      "max_runtime_sec": 30,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 1,
+      "issues_found": 1,
+      "duration_ms": 1705,
+      "states_discovered": 1,
+      "actions_executed": 0,
+      "flows_attempted": 0,
+      "flows_completed": 0
+    },
+    "error": null
+  },
+  "pages": [
+    {
+      "id": "cc7db5ab-d88c-469a-aa25-e194f8a03480",
+      "scan_id": "04142b22-ed79-491c-8429-8fa462bc371e",
+      "url": "https://example.com",
+      "status_code": 200,
+      "duration_ms": 1128,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-example-com_1.png",
+      "ts": "2025-11-08T23:52:29.533000"
+    }
+  ],
+  "issues": [
+    {
+      "id": "a7014929-219c-4efb-bdff-bf08608d3e05",
+      "scan_id": "04142b22-ed79-491c-8429-8fa462bc371e",
+      "page_url": "https://example.com",
+      "category": "js",
+      "severity": "high",
+      "title": "JavaScript Error",
+      "description": "Unhandled JS error: Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
+      "selector": null,
+      "repro_steps": [
+        "Navigate to https://example.com"
+      ],
+      "evidence": {
+        "screenshot_path": null,
+        "console_excerpt": "Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
+        "request_url": null,
+        "rule_id": null
+      },
+      "metadata": null,
+      "ts": "2025-11-08T23:52:29.532000"
+    }
+  ]
+}
