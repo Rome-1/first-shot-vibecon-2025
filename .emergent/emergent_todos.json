@@ -1,30 +1,46 @@
 [
   {
-    "content": "Fix watch mode with Xvfb virtual display and cleanup resources",
-    "status": "completed"
+    "content": "Create agentic module directory structure and base files",
+    "status": "in_progress"
   },
   {
-    "content": "Add screenshot serving endpoint GET /api/scans/{scan_id}/screenshots/{filename}",
-    "status": "completed"
+    "content": "Implement SPA hooks with route/DOM change detection",
+    "status": "pending"
   },
   {
-    "content": "Improve error handling in server.py to prevent undefined errors",
-    "status": "completed"
+    "content": "Add state modeling (StateID, perceptual hashing, event graph)",
+    "status": "pending"
   },
   {
-    "content": "Update frontend to use new screenshot endpoint",
-    "status": "completed"
+    "content": "Implement action discovery and ranking system",
+    "status": "pending"
   },
   {
-    "content": "Wire up cancel button functionality",
-    "status": "completed"
+    "content": "Add rich assertions (noop, state_desync, stale_render, validation)",
+    "status": "pending"
   },
   {
-    "content": "Connect filters to backend API",
-    "status": "completed"
+    "content": "Implement lightweight planner with priority queue",
+    "status": "pending"
   },
   {
-    "content": "Restart backend and test all fixes",
-    "status": "completed"
+    "content": "Update Pydantic models with new fields (additive only)",
+    "status": "pending"
+  },
+  {
+    "content": "Integrate agentic modules into existing scanner",
+    "status": "pending"
+  },
+  {
+    "content": "Add Flows UI panel to frontend (new component)",
+    "status": "pending"
+  },
+  {
+    "content": "Test agentic features with AGENTIC_ENABLED=true",
+    "status": "pending"
+  },
+  {
+    "content": "Verify backward compatibility with AGENTIC_ENABLED=false",
+    "status": "pending"
   }
 ]
