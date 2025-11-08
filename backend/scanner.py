@@ -59,7 +59,7 @@ class ScanRunner:
             async with async_playwright() as p:
                 browser = await p.chromium.launch(
                     headless=not self.scan.input.watch_mode,
-                    args=['--no-sandbox']
+                    args=['--no-sandbox', '--disable-dev-shm-usage']
                 )
                 
                 # Set device
