@@ -125,15 +125,25 @@ class ScanRunner:
             
             # Finalize
             duration_ms = int((time.time() - self.start_time) * 1000)
-            await db.update_scan(
-                self.scan_id,
-                {
-                    "status": "done" if not self.canceled else "canceled",
-                    "stats.pages_visited": self.pages_visited,
-                    "stats.issues_found": self.issues_found,
-                    "stats.duration_ms": duration_ms,
-                }
-            )
+            
+            # Build stats update (additive)
+            stats_update = {
+                "status": "done" if not self.canceled else "canceled",
+                "stats.pages_visited": self.pages_visited,
+                "stats.issues_found": self.issues_found,
+                "stats.duration_ms": duration_ms,
+            }
+            
+            # Add agentic stats if enabled
+            if self.agentic_enabled:
+                stats_update.update({
+                    "stats.states_discovered": self.states_discovered,
+                    "stats.actions_executed": self.actions_executed,
+                    "stats.flows_attempted": 0,  # Will be updated in Stage 2
+                    "stats.flows_completed": 0,
+                })
+            
+            await db.update_scan(self.scan_id, stats_update)
             
             # Generate reports
             await self.generate_reports()
