@@ -1,11 +1,11 @@
 [
   {
     "content": "Install backend dependencies: playwright, browser-use, aiofiles, pillow, httpx, tenacity, structlog, python-multipart",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Initialize Playwright browsers (playwright install chromium)",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Create storage directory structure and MongoDB models (Scan, PageVisit, Issue with UUIDs)",
