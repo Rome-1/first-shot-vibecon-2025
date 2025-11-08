@@ -1,6 +1,8 @@
 import asyncio
 import os
 import time
+import subprocess
+import signal
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional
@@ -29,6 +31,8 @@ class ScanRunner:
         self.issues_found = 0
         self.start_time = time.time()
         self.canceled = False
+        self.xvfb_process = None
+        self.browser = None
         
         # Event queue for SSE
         self.event_queue = asyncio.Queue()
@@ -55,9 +59,20 @@ class ScanRunner:
             if not is_valid:
                 raise ValueError(error)
             
+            # Start Xvfb if watch mode is enabled
+            if self.scan.input.watch_mode:
+                await self.emit_event("progress", {"msg": "Starting virtual display for watch mode..."})
+                self.xvfb_process = subprocess.Popen(
+                    ['Xvfb', ':99', '-screen', '0', '1920x1080x24'],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
+                os.environ['DISPLAY'] = ':99'
+                await asyncio.sleep(1)  # Give Xvfb time to start
+            
             # Launch browser
             async with async_playwright() as p:
-                browser = await p.chromium.launch(
+                self.browser = await p.chromium.launch(
                     headless=not self.scan.input.watch_mode,
                     args=['--no-sandbox', '--disable-dev-shm-usage']
                 )
@@ -67,7 +82,7 @@ class ScanRunner:
                 if self.scan.input.device == "mobile":
                     device = p.devices["iPhone 12"]
                 
-                context = await browser.new_context(
+                context = await self.browser.new_context(
                     viewport={"width": 1366, "height": 768} if not device else None,
                     **({} if not device else {"user_agent": device["user_agent"], "viewport": device["viewport"]})
                 )
@@ -78,7 +93,8 @@ class ScanRunner:
                 await self.emit_event("progress", {"msg": f"Navigating to {self.scan.input.url}"})
                 await self.explore_page(page, self.scan.input.url, depth=0)
                 
-                await browser.close()
+                await self.browser.close()
+                self.browser = None
             
             # Finalize
             duration_ms = int((time.time() - self.start_time) * 1000)
@@ -104,9 +120,14 @@ class ScanRunner:
             })
             
         except Exception as e:
-            await db.update_scan(self.scan_id, {"status": "error", "error": str(e)})
-            await self.emit_event("error", {"message": str(e)})
+            error_msg = str(e)
+            await db.update_scan(self.scan_id, {"status": "error", "error": error_msg})
+            await self.emit_event("error", {"message": error_msg})
+            # Re-raise to ensure proper logging in server.py
             raise
+        finally:
+            # Cleanup
+            await self._cleanup()
     
     async def explore_page(self, page: Page, url: str, depth: int):
         """Explore a single page and extract issues"""
@@ -342,3 +363,26 @@ class ScanRunner:
         """Cancel the scan"""
         self.canceled = True
         await self.emit_event("progress", {"msg": "Scan canceled by user"})
+        await self._cleanup()
+    
+    async def _cleanup(self):
+        """Cleanup resources"""
+        # Close browser if still open
+        if self.browser:
+            try:
+                await self.browser.close()
+            except Exception:
+                pass
+            self.browser = None
+        
+        # Stop Xvfb if running
+        if self.xvfb_process:
+            try:
+                self.xvfb_process.terminate()
+                self.xvfb_process.wait(timeout=5)
+            except Exception:
+                try:
+                    self.xvfb_process.kill()
+                except Exception:
+                    pass
+            self.xvfb_process = None
