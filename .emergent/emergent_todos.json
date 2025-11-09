@@ -1,34 +1,30 @@
 [
   {
-    "content": "Integrate planner into scanner exploration loop",
-    "status": "completed"
-  },
-  {
-    "content": "Wire action discovery and execution",
-    "status": "completed"
-  },
-  {
-    "content": "Connect assertions to post-action flow",
-    "status": "completed"
-  },
-  {
-    "content": "Build event graph with save_edge calls",
-    "status": "completed"
-  },
-  {
-    "content": "Test agentic scanner integration",
-    "status": "completed"
-  },
-  {
-    "content": "Create FlowsPanel.js component",
-    "status": "completed"
-  },
-  {
-    "content": "Update ScanDetailsPage with FlowsPanel",
-    "status": "completed"
-  },
-  {
-    "content": "Final validation and documentation",
+    "content": "Enhance state change sensitivity - recompute StateID after mutations",
     "status": "in_progress"
+  },
+  {
+    "content": "Implement beam search with frontier in planner",
+    "status": "pending"
+  },
+  {
+    "content": "Add flow memory tracking (FlowAttempt sequences)",
+    "status": "pending"
+  },
+  {
+    "content": "Enhance assertions with deeper checks and broken_flow detection",
+    "status": "pending"
+  },
+  {
+    "content": "Add semantic text analysis for action scoring",
+    "status": "pending"
+  },
+  {
+    "content": "Update FlowsPanel to show multi-step paths",
+    "status": "pending"
+  },
+  {
+    "content": "Test on React Router SPA demo",
+    "status": "pending"
   }
 ]

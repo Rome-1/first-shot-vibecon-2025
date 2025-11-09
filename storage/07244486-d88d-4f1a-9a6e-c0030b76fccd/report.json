@@ -1,0 +1,30 @@
+{
+  "scan": {
+    "id": "07244486-d88d-4f1a-9a6e-c0030b76fccd",
+    "created_at": "2025-11-09T00:46:51.980000",
+    "status": "done",
+    "input": {
+      "url": "https://iso-nist-chat.preview.emergentagent.com/",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 2,
+      "max_pages": 30,
+      "device": "desktop",
+      "max_runtime_sec": 180,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 1,
+      "issues_found": 0,
+      "duration_ms": 4798,
+      "states_discovered": 1,
+      "actions_executed": 0,
+      "flows_attempted": 0,
+      "flows_completed": 0
+    },
+    "error": null
+  },
+  "pages": [],
+  "issues": []
+}
