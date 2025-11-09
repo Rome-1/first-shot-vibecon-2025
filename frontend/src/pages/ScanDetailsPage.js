@@ -367,6 +367,9 @@ export default function ScanDetailsPage() {
             </Card>
           </div>
         </div>
+        
+        {/* FlowsPanel - shown only if agentic features were used */}
+        {scan && <FlowsPanel scanId={scanId} stats={scan.stats} />}
       </div>
       
       {/* Issue Drawer */}
