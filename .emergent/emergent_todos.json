@@ -21,14 +21,14 @@
   },
   {
     "content": "Create FlowsPanel.js component",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Update ScanDetailsPage with FlowsPanel",
-    "status": "pending"
+    "status": "completed"
   },
   {
-    "content": "Full end-to-end validation",
-    "status": "pending"
+    "content": "Final validation and documentation",
+    "status": "in_progress"
   }
 ]
