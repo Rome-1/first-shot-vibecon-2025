@@ -192,6 +192,32 @@ async def get_scan_report_zip(scan_id: str):
     return FileResponse(report_path, media_type="application/zip", filename=f"bugscout-{scan_id}.zip")
 
 
+@app.get("/api/scans/{scan_id}/flows")
+async def get_scan_flows(scan_id: str, limit: int = 100):
+    """Get event flow graph for a scan (agentic feature)"""
+    try:
+        # Import here to avoid circular dependency
+        from agents.agentic.graph import get_edges_for_scan
+        
+        edges = await get_edges_for_scan(scan_id, limit)
+        
+        return {
+            "scan_id": scan_id,
+            "edges": [{
+                "from_state": edge.get("from_state", ""),
+                "to_state": edge.get("to_state", ""),
+                "action_type": edge.get("action_type", ""),
+                "action_label": edge.get("action_label", ""),
+                "action_selector": edge.get("action_selector", ""),
+                "success": edge.get("success", True),
+                "screenshot_path": edge.get("screenshot_path", ""),
+                "timestamp": edge.get("timestamp", "").isoformat() if edge.get("timestamp") else ""
+            } for edge in edges]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching flows: {str(e)}")
+
+
 @app.post("/api/scans/{scan_id}/cancel")
 async def cancel_scan(scan_id: str):
     """Cancel a running scan"""
