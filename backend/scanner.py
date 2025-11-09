@@ -140,7 +140,12 @@ class ScanRunner:
                 
                 # Start exploration
                 await self.emit_event("progress", {"msg": f"Navigating to {self.scan.input.url}"})
-                await self.explore_page(page, self.scan.input.url, depth=0)
+                
+                # Use agentic exploration if enabled, otherwise use traditional crawl
+                if self.agentic_enabled:
+                    await self.explore_agentic(page, self.scan.input.url)
+                else:
+                    await self.explore_page(page, self.scan.input.url, depth=0)
                 
                 await self.browser.close()
                 self.browser = None
