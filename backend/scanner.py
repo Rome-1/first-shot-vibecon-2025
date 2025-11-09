@@ -57,6 +57,10 @@ class ScanRunner:
         self.visited_states = set()
         self.states_discovered = 0
         self.actions_executed = 0
+        self.flows_attempted = 0
+        self.flows_completed = 0
+        self.planner = None
+        self.api_events = []  # Track API requests for assertions
         
     async def emit_event(self, event_type: str, data: Dict[str, Any]):
         """Emit an event to the SSE stream"""
