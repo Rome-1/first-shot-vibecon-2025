@@ -19,10 +19,13 @@ from utils import URLValidator, URLNormalizer, ActionSafetyChecker, slugify
 
 # Agentic imports (conditional on feature flag)
 try:
-    from agents.agentic.config import get_agentic_enabled
+    from agents.agentic.config import get_agentic_enabled, get_top_k_actions
     from agents.agentic.spa_hooks import attach_spa_hooks, capture_state_snapshot
     from agents.agentic.state_model import capture_state
     from agents.agentic.graph import save_state, save_edge
+    from agents.agentic.actions import discover_actions, rank_action, execute_action
+    from agents.agentic.assertions import run_all_assertions
+    from agents.agentic.planner import Planner
     AGENTIC_AVAILABLE = True
 except ImportError as e:
     print(f"[Scanner] Agentic modules not available: {e}")
