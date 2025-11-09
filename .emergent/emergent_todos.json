@@ -1,15 +1,19 @@
 [
   {
     "content": "Create actions.py with action discovery and ranking",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Create assertions.py with rich failure detection",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Create planner.py with priority queue beam search",
-    "status": "pending"
+    "status": "completed"
+  },
+  {
+    "content": "Add flows endpoint to backend",
+    "status": "in_progress"
   },
   {
     "content": "Integrate action execution into scanner loop",
@@ -17,10 +21,6 @@
   },
   {
     "content": "Integrate assertions into post-action flow",
-    "status": "pending"
-  },
-  {
-    "content": "Add flows endpoint to backend",
     "status": "pending"
   },
   {
