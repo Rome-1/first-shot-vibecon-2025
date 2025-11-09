@@ -1,19 +1,23 @@
 [
   {
     "content": "Integrate planner into scanner exploration loop",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Wire action discovery and execution",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Connect assertions to post-action flow",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Build event graph with save_edge calls",
-    "status": "pending"
+    "status": "completed"
+  },
+  {
+    "content": "Test agentic scanner integration",
+    "status": "in_progress"
   },
   {
     "content": "Create FlowsPanel.js component",
@@ -24,15 +28,7 @@
     "status": "pending"
   },
   {
-    "content": "Test action discovery and ranking",
-    "status": "pending"
-  },
-  {
-    "content": "Test all assertion types",
-    "status": "pending"
-  },
-  {
-    "content": "Verify planner prioritization",
+    "content": "Full end-to-end validation",
     "status": "pending"
   }
 ]
