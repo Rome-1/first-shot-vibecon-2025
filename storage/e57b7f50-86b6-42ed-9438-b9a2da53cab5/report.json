@@ -1,0 +1,42 @@
+{
+  "scan": {
+    "id": "e57b7f50-86b6-42ed-9438-b9a2da53cab5",
+    "created_at": "2025-11-09T00:16:27.111000",
+    "status": "done",
+    "input": {
+      "url": "https://example.com",
+      "same_origin_only": true,
+      "respect_robots": true,
+      "max_depth": 2,
+      "max_pages": 5,
+      "device": "desktop",
+      "max_runtime_sec": 60,
+      "watch_mode": false,
+      "auth": null
+    },
+    "stats": {
+      "pages_visited": 1,
+      "issues_found": 0,
+      "duration_ms": 1319,
+      "states_discovered": 0,
+      "actions_executed": 0,
+      "flows_attempted": 0,
+      "flows_completed": 0
+    },
+    "error": null
+  },
+  "pages": [
+    {
+      "id": "af119ee0-b4cd-475c-88c5-982412765e4e",
+      "scan_id": "e57b7f50-86b6-42ed-9438-b9a2da53cab5",
+      "url": "https://example.com",
+      "status_code": 200,
+      "duration_ms": 732,
+      "console": [],
+      "requests": [],
+      "screenshot_path": "pages/https-example-com_1.png",
+      "ts": "2025-11-09T00:16:28.391000"
+    }
+  ],
+  "issues": []
+}
