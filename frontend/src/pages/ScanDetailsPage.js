@@ -13,6 +13,7 @@ import { Separator } from '../components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { ArrowLeft, Download, XCircle, ZoomIn, ZoomOut, Maximize, AlertCircle, CheckCircle, Loader2, Play, Pause } from 'lucide-react';
+import FlowsPanel from '../components/FlowsPanel';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
 
