@@ -188,6 +188,176 @@ class ScanRunner:
             # Cleanup
             await self._cleanup()
     
+
+    async def explore_agentic(self, page: Page, start_url: str):
+        """Agentic exploration with planner, actions, and assertions"""
+        try:
+            # Initialize planner
+            self.planner = Planner(max_queue_size=100)
+            top_k = get_top_k_actions()
+            
+            await self.emit_event("progress", {"msg": "🤖 Starting agentic exploration"})
+            
+            # Visit start URL
+            await page.goto(start_url, wait_until="networkidle", timeout=30000)
+            
+            # Capture initial state
+            initial_state = await capture_state(page)
+            state_id = initial_state["state_id"]
+            
+            # Save initial state
+            await save_state(self.scan_id, initial_state)
+            self.visited_states.add(state_id)
+            self.states_discovered += 1
+            
+            # Discover actions on start page
+            actions = await discover_actions(page, max_actions=50)
+            ranked_actions = sorted(actions, key=rank_action, reverse=True)
+            
+            # Push initial state to planner
+            self.planner.push_state(
+                state_id=state_id,
+                url=start_url,
+                depth=0,
+                actions=ranked_actions[:top_k],
+                metadata=initial_state
+            )
+            
+            # Main agentic loop
+            while not self.planner.is_empty() and not self.canceled:
+                # Check limits
+                if self.pages_visited >= self.scan.input.max_pages:
+                    await self.emit_event("progress", {"msg": "Max pages reached"})
+                    break
+                
+                if (time.time() - self.start_time) > self.scan.input.max_runtime_sec:
+                    await self.emit_event("progress", {"msg": "Max runtime reached"})
+                    break
+                
+                # Pop best state from planner
+                state_score = self.planner.pop_best_state()
+                if not state_score:
+                    break
+                
+                current_state_id = state_score.state_id
+                current_url = state_score.url
+                current_depth = state_score.depth
+                available_actions = state_score.actions
+                
+                await self.emit_event("progress", {
+                    "msg": f"Exploring state {current_state_id[:8]}... (depth {current_depth})"
+                })
+                
+                # Execute top actions
+                for action in available_actions[:top_k]:
+                    if self.canceled:
+                        break
+                    
+                    self.flows_attempted += 1
+                    
+                    try:
+                        # Capture before state
+                        before_snapshot = await capture_state(page)
+                        before_snapshot["scan_id"] = self.scan_id
+                        
+                        # Execute action
+                        await self.emit_event("progress", {
+                            "msg": f"🎯 Executing: {action.action_type} on '{action.label[:30]}...'"
+                        })
+                        
+                        result = await execute_action(page, action, timeout_ms=5000)
+                        self.actions_executed += 1
+                        self.planner.record_action(action.selector)
+                        
+                        if not result["success"]:
+                            await self.emit_event("progress", {
+                                "msg": f"⚠️ Action failed: {result.get('error', 'Unknown')}"
+                            })
+                            continue
+                        
+                        # Wait for any changes
+                        await asyncio.sleep(0.5)
+                        
+                        # Capture after state
+                        after_snapshot = await capture_state(page)
+                        after_snapshot["scan_id"] = self.scan_id
+                        after_state_id = after_snapshot["state_id"]
+                        
+                        # Save new state if novel
+                        if after_state_id not in self.visited_states:
+                            await save_state(self.scan_id, after_snapshot)
+                            self.visited_states.add(after_state_id)
+                            self.states_discovered += 1
+                            self.flows_completed += 1
+                        
+                        # Save event edge
+                        await save_edge(self.scan_id, {
+                            "from_state": current_state_id,
+                            "to_state": after_state_id,
+                            "action_type": action.action_type,
+                            "action_label": action.label,
+                            "action_selector": action.selector,
+                            "success": True,
+                            "screenshot_path": after_snapshot.get("phash", ""),
+                            "timestamp": datetime.now(timezone.utc)
+                        })
+                        
+                        # Run assertions
+                        context = {
+                            "timeout_ms": 3000,
+                            "api_events": self.api_events
+                        }
+                        assertion_issues = await run_all_assertions(
+                            page, before_snapshot, after_snapshot, context
+                        )
+                        
+                        # Save assertion issues
+                        for issue in assertion_issues:
+                            issue.scan_id = self.scan_id
+                            issue.evidence.screenshot_path = after_snapshot.get("phash", "")
+                            await db.create_issue(issue)
+                            self.issues_found += 1
+                            
+                            await self.emit_event("issue", {
+                                "category": issue.category,
+                                "severity": issue.severity,
+                                "title": issue.title
+                            })
+                        
+                        # Discover actions on new state
+                        if after_state_id not in self.visited_states or current_depth < self.scan.input.max_depth:
+                            new_actions = await discover_actions(page, max_actions=50)
+                            ranked_new = sorted(new_actions, key=rank_action, reverse=True)
+                            
+                            # Push new state to planner
+                            self.planner.push_state(
+                                state_id=after_state_id,
+                                url=page.url,
+                                depth=current_depth + 1,
+                                actions=ranked_new[:top_k],
+                                metadata=after_snapshot
+                            )
+                        
+                    except Exception as e:
+                        await self.emit_event("progress", {
+                            "msg": f"⚠️ Error executing action: {str(e)}"
+                        })
+                        print(f"[Scanner] Action execution error: {e}")
+                        import traceback
+                        traceback.print_exc()
+            
+            # Update planner stats
+            planner_stats = self.planner.get_stats()
+            await self.emit_event("progress", {
+                "msg": f"✅ Agentic exploration complete: {planner_stats}"
+            })
+            
+        except Exception as e:
+            await self.emit_event("error", {"message": f"Agentic exploration failed: {str(e)}"})
+            print(f"[Scanner] Agentic exploration error: {e}")
+            import traceback
+            traceback.print_exc()
+
     async def explore_page(self, page: Page, url: str, depth: int):
         """Explore a single page and extract issues"""
         if self.canceled:
