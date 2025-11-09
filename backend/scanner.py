@@ -166,8 +166,8 @@ class ScanRunner:
                 stats_update.update({
                     "stats.states_discovered": self.states_discovered,
                     "stats.actions_executed": self.actions_executed,
-                    "stats.flows_attempted": 0,  # Will be updated in Stage 2
-                    "stats.flows_completed": 0,
+                    "stats.flows_attempted": self.flows_attempted,
+                    "stats.flows_completed": self.flows_completed,
                 })
             
             await db.update_scan(self.scan_id, stats_update)
