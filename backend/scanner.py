@@ -205,6 +205,7 @@ class ScanRunner:
             
             # Visit start URL
             await page.goto(start_url, wait_until="networkidle", timeout=30000)
+            self.pages_visited += 1
             
             # Capture initial state
             initial_state = await capture_state(page)
