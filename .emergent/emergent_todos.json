@@ -1,34 +1,38 @@
 [
   {
-    "content": "Create agentic module directory structure and base files",
-    "status": "completed"
+    "content": "Create actions.py with action discovery and ranking",
+    "status": "in_progress"
   },
   {
-    "content": "Implement SPA hooks with route/DOM change detection",
-    "status": "completed"
+    "content": "Create assertions.py with rich failure detection",
+    "status": "pending"
   },
   {
-    "content": "Add state modeling (StateID, perceptual hashing, event graph)",
-    "status": "completed"
+    "content": "Create planner.py with priority queue beam search",
+    "status": "pending"
   },
   {
-    "content": "Update Pydantic models with new fields (additive only)",
-    "status": "completed"
+    "content": "Integrate action execution into scanner loop",
+    "status": "pending"
   },
   {
-    "content": "Update database with agentic collections and indexes",
-    "status": "completed"
+    "content": "Integrate assertions into post-action flow",
+    "status": "pending"
   },
   {
-    "content": "Integrate agentic modules into existing scanner (Stage 1 minimal)",
-    "status": "completed"
+    "content": "Add flows endpoint to backend",
+    "status": "pending"
   },
   {
-    "content": "Test agentic features with AGENTIC_ENABLED=true",
-    "status": "completed"
+    "content": "Create FlowsPanel.js component",
+    "status": "pending"
   },
   {
-    "content": "Verify backward compatibility with AGENTIC_ENABLED=false",
-    "status": "completed"
+    "content": "Test all agentic assertions",
+    "status": "pending"
+  },
+  {
+    "content": "Verify planner explores intelligently",
+    "status": "pending"
   }
 ]
