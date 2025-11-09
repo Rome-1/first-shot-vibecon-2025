@@ -17,11 +17,11 @@
   },
   {
     "content": "Test agentic scanner integration",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Create FlowsPanel.js component",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Update ScanDetailsPage with FlowsPanel",
