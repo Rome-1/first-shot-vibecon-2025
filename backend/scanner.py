@@ -161,14 +161,13 @@ class ScanRunner:
                 "stats.duration_ms": duration_ms,
             }
             
-            # Add agentic stats if enabled
-            if self.agentic_enabled:
-                stats_update.update({
-                    "stats.states_discovered": self.states_discovered,
-                    "stats.actions_executed": self.actions_executed,
-                    "stats.flows_attempted": self.flows_attempted,
-                    "stats.flows_completed": self.flows_completed,
-                })
+            # Add agentic stats (always set, even if disabled)
+            stats_update.update({
+                "stats.states_discovered": self.states_discovered,
+                "stats.actions_executed": self.actions_executed,
+                "stats.flows_attempted": self.flows_attempted,
+                "stats.flows_completed": self.flows_completed,
+            })
             
             await db.update_scan(self.scan_id, stats_update)
             
